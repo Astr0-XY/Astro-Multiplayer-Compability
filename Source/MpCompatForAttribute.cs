@@ -9,7 +9,7 @@ namespace AstroMultiplayerCompability
 
         public MpCompatForAttribute(string packageId)
         {
-            PackageId = packageId.ToLower();
+            PackageId = packageId;
         }
     }
 }

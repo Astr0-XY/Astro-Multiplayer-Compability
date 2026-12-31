@@ -1,0 +1,40 @@
+<Project DefaultTargets="Prepare">
+  <PropertyGroup>
+    <SourceConfig>$(USERPROFILE)\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config</SourceConfig>
+    <Profiles>$(MSBuildThisFileDirectory)..\.rimworld-debug</Profiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <Player Include="AstroHost">
+      <X>10</X><Y>40</Y><Volume>0.12</Volume>
+    </Player>
+    <Player Include="AstroClient">
+      <X>620</X><Y>360</Y><Volume>0</Volume>
+    </Player>
+  </ItemGroup>
+
+  <Target Name="Prepare" Outputs="$(Profiles)\%(Player.Identity)\Config\ModsConfig.xml">
+    <PropertyGroup>
+      <Config>$(Profiles)\%(Player.Identity)\Config</Config>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(SourceConfig)\ModsConfig.xml')" Text="Не найден основной список модов RimWorld: $(SourceConfig)" />
+    <MakeDir Directories="$(Config)" />
+    <Copy SourceFiles="$(SourceConfig)\ModsConfig.xml" DestinationFolder="$(Config)" />
+    <Copy SourceFiles="$(SourceConfig)\KeyPrefs.xml" DestinationFolder="$(Config)"
+          Condition="Exists('$(SourceConfig)\KeyPrefs.xml') and !Exists('$(Config)\KeyPrefs.xml')" />
+    <!-- При повторном запуске оставляем настройки и сохранения каждого игрока. -->
+    <WriteLinesToFile File="$(Config)\Prefs.xml" Condition="!Exists('$(Config)\Prefs.xml')"
+        Encoding="UTF-8" Overwrite="true"
+        Lines="&lt;PrefsData&gt;
+          &lt;langFolderName&gt;Russian (Русский)&lt;/langFolderName&gt;
+          &lt;fullscreen&gt;False&lt;/fullscreen&gt;
+          &lt;screenWidth&gt;1280&lt;/screenWidth&gt;
+          &lt;screenHeight&gt;720&lt;/screenHeight&gt;
+          &lt;windowPositionX&gt;%(Player.X)&lt;/windowPositionX&gt;
+          &lt;windowPositionY&gt;%(Player.Y)&lt;/windowPositionY&gt;
+          &lt;runInBackground&gt;True&lt;/runInBackground&gt;
+          &lt;volumeMaster&gt;%(Player.Volume)&lt;/volumeMaster&gt;
+          &lt;volumeMusic&gt;0&lt;/volumeMusic&gt;
+        &lt;/PrefsData&gt;" />
+    <Message Importance="high" Text="%(Player.Identity): $(Config)" />
+  </Target>
+</Project>

@@ -1,53 +1,41 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
-    <LangVersion>12</LangVersion>
+    <EnableDefaultItems>false</EnableDefaultItems>
     <OutputPath>Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+
+    <SteamAppsPath Condition="'$(SteamAppsPath)' == ''">D:\SteamLibrary\steamapps</SteamAppsPath>
+    <GameDir>$(SteamAppsPath)\common\RimWorld</GameDir>
+    <WorkshopDir>$(SteamAppsPath)\workshop\content\294100</WorkshopDir>
+    <DeployMod Condition="'$(DeployMod)' == ''">true</DeployMod>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lib.Harmony">
-      <Version>2.3.6</Version>
-      <ExcludeAssets>runtime</ExcludeAssets>
-    </PackageReference>
-    <PackageReference Include="RimWorld.MultiplayerAPI">
-      <Version>0.6.0</Version>
-      <ExcludeAssets>runtime</ExcludeAssets>
-    </PackageReference>
-    <PackageReference Include="Krafs.Rimworld.Ref">
-      <Version>1.6.*</Version>
-      <ExcludeAssets>runtime</ExcludeAssets>
-    </PackageReference>
-    <PackageReference Include="Krafs.Publicizer">
-      <Version>2.3.*</Version>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <Reference Include="Multiplayer_Compat">
-      <HintPath>References\Multiplayer_Compat.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
+    <Compile Include="Source\**\*.cs" />
+    <GameReference Include="$(GameDir)\Assembly-CSharp.dll" />
+    <GameReference Include="$(GameDir)\UnityStubs.dll" />
+    <GameReference Include="$(WorkshopDir)\2009463077\1.7\Assemblies\0Harmony.dll" />
+    <GameReference Include="$(WorkshopDir)\3820003322\Assemblies\0MultiplayerAPI.dll" />
+    <GameReference Include="$(WorkshopDir)\3820003665\Assemblies\Multiplayer_Compat.dll" />
+    <GameReference Include="$(WorkshopDir)\3601719516\1.7\Assemblies\SUNSET3.dll" />
+    <Reference Include="@(GameReference)" Private="false" />
+    <ModAbout Include="About\About.xml;About\Preview.png" />
   </ItemGroup>
 
-	<ItemGroup>
-		<Publicize Include="Assembly-CSharp;0Harmony" />
-	</ItemGroup>
-
-  <!-- Блок автокопирования в папку игры при сборке -->
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <PropertyGroup>
-      <RimWorldModsPath>C:\Steam\steamapps\common\RimWorld\Mods\AstroMultiplayerCompability</RimWorldModsPath>
-    </PropertyGroup>
-    <Message Text="[Astro Build] Копирование файлов мода в RimWorld..." Importance="high" />
-    <Copy SourceFiles="Assemblies\AstroMultiplayerCompability.dll" DestinationFolder="$(RimWorldModsPath)\Assemblies" />
-    <ItemGroup>
-      <AboutFiles Include="About\**\*.*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(AboutFiles)" DestinationFiles="@(AboutFiles->'$(RimWorldModsPath)\About\%(RecursiveDir)%(Filename)%(Extension)')" />
-    <Message Text="[Astro Build] Мод успешно скопирован в игру!" Importance="high" />
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('%(GameReference.Identity)')" Text="Не найдена DLL %(GameReference.Identity). Проверь SteamAppsPath и подписки Workshop." />
   </Target>
 
+  <Target Name="DeployAstro" AfterTargets="Build" Condition="'$(DeployMod)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <AstroDir>$(GameDir)\Mods\AstroMultiplayerCompability</AstroDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AstroDir)\Assemblies" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModAbout)" DestinationFolder="$(AstroDir)\About" SkipUnchangedFiles="true" />
+    <Message Text="Astro.MPCompat → $(AstroDir)" Importance="high" />
+  </Target>
 </Project>

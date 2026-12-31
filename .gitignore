@@ -6,9 +6,15 @@
 *.userosscache
 *.sln.docstates
 
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 .vs/
 .history/
 *.log
 
 Assemblies/
+
+/.dotnet/
+!.vscode/launch.json
+!.vscode/Profiles.targets
+/.rimworld-debug/

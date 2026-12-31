@@ -1,0 +1,62 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AstroHost",
+      "type": "coreclr",
+      "request": "launch",
+      "presentation": {
+        "hidden": true
+      },
+      "program": "D:/SteamLibrary/steamapps/common/RimWorld/RimWorld.exe",
+      "cwd": "D:/SteamLibrary/steamapps/common/RimWorld",
+      "args": [
+        "-savedatafolder=${workspaceFolder}\\.rimworld-debug\\AstroHost",
+        "-username=AstroHost"
+      ],
+      "launchSettingsProfile": null,
+      "console": "internalConsole",
+      "internalConsoleOptions": "neverOpen",
+      "justMyCode": true,
+      "symbolOptions": {
+        "searchPaths": [
+          "${workspaceFolder}/Assemblies"
+        ]
+      }
+    },
+    {
+      "name": "AstroClient",
+      "type": "coreclr",
+      "request": "launch",
+      "presentation": {
+        "hidden": true
+      },
+      "program": "D:/SteamLibrary/steamapps/common/RimWorld/RimWorld.exe",
+      "cwd": "D:/SteamLibrary/steamapps/common/RimWorld",
+      "args": [
+        "-savedatafolder=${workspaceFolder}\\.rimworld-debug\\AstroClient",
+        "-username=AstroClient"
+      ],
+      "launchSettingsProfile": null,
+      "console": "internalConsole",
+      "internalConsoleOptions": "neverOpen",
+      "justMyCode": true,
+      "symbolOptions": {
+        "searchPaths": [
+          "${workspaceFolder}/Assemblies"
+        ]
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Astro: RimWorld ×2",
+      "configurations": [
+        "AstroHost",
+        "AstroClient"
+      ],
+      "preLaunchTask": "Astro: подготовить два окна",
+      "stopAll": true
+    }
+  ]
+}

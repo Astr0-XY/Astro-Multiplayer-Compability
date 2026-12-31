@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Astro: сборка и установка в RimWorld",
+      "type": "process",
+      "command": "${workspaceFolder}/.dotnet/dotnet.exe",
+      "args": [
+        "build",
+        "AstroMultiplayerCompability.csproj"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Astro: подготовить два окна",
+      "dependsOn": [
+        "Astro: сборка и установка в RimWorld"
+      ],
+      "type": "process",
+      "command": "${workspaceFolder}/.dotnet/dotnet.exe",
+      "args": [
+        "msbuild",
+        ".vscode/Profiles.targets",
+        "-nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

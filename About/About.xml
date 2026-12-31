@@ -4,20 +4,20 @@
     <author>Astro</author>
     <packageId>Astro.MPCompat</packageId>
     <supportedVersions>
-		<li>1.6</li>
+		<li>1.7</li>
 	</supportedVersions>
     <modVersion>0.1</modVersion>
     <modIconPath>About/Preview.png</modIconPath>
     <modDependencies>
         <li>
             <packageId>rwmt.multiplayer</packageId>
-			<displayName>Multiplayer</displayName>
-			<downloadUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2606448745</downloadUrl>
+			<displayName>(1.7)Multiplayer-temp</displayName>
+			<downloadUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3820003322</downloadUrl>
         </li>
         <li>
             <packageId>rwmt.multiplayercompatibility</packageId>
-            <displayName>Multiplayer Compatibility</displayName>
-            <downloadUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=1629973374</downloadUrl>
+            <displayName>(1.7)Multiplayer Compatibility-temp</displayName>
+            <downloadUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3820003665</downloadUrl>
         </li>
     </modDependencies>
     <forceLoadAfter>

@@ -1,76 +1,47 @@
 using System;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using Multiplayer.API;
-using Multiplayer.Compat;
 using Verse;
 
-namespace AstroMultiplayerCompability
+namespace AstroMultiplayerCompability;
+
+internal static class AstroMpCompatUtils
 {
-    public class AstroMpCompatUtils
+    // Номера лямбд меняются при перекомпиляции. Ищем действие по его коду.
+    internal static MethodInfo GizmoAction(Type type, string action, Func<CodeInstruction, bool> matches)
     {
-        public static void IsolateNRG(string MethodName)
-        {
-            var IsolateMethod = AccessTools.Method(MethodName);
-            if (IsolateMethod == null) return;
+        var candidates = AccessTools.GetDeclaredMethods(type)
+            .Where(m => m.Name.StartsWith("<GetGizmos>b__", StringComparison.Ordinal)
+                && !m.IsStatic && m.ReturnType == typeof(void) && m.GetParameters().Length == 0)
+            .Where(m => PatchProcessor.GetOriginalInstructions(m).Any(matches))
+            .ToArray();
 
-            var prefix = new HarmonyMethod(typeof(AstroMpCompatUtils), nameof(IsolatePrefix));
-            var postfix = new HarmonyMethod(typeof(AstroMpCompatUtils), nameof(IsolatePostfix));
+        if (candidates.Length != 1)
+            throw new MissingMethodException($"{type.FullName}.GetGizmos: {action}, найдено действий: {candidates.Length}");
 
-            MpCompat.harmony.Patch(IsolateMethod, prefix, postfix);
-        }
+        return candidates[0];
+    }
 
-        static void IsolatePrefix(Thing __instance)
-        {
-            if (MP.IsInMultiplayer && __instance != null)
-            {
-                Rand.PushState(__instance.thingIDNumber);
-            }
-        }
+    internal static void IsolateVisualRandom(MethodInfo method)
+    {
+        MpInit.Harmony.Patch(method,
+            prefix: new HarmonyMethod(typeof(AstroMpCompatUtils), nameof(BeforeEffect)),
+            finalizer: new HarmonyMethod(typeof(AstroMpCompatUtils), nameof(AfterEffect)));
+    }
 
-        static void IsolatePostfix()
-        {
-            if (MP.IsInMultiplayer)
-            {
-                Rand.PopState();
-            }
-        }
+    private static void BeforeEffect(out bool __state)
+    {
+        __state = false;
+        if (!UnityData.IsInMainThread || !MP.IsInMultiplayer) return;
 
-        // Чистый сканер-информатор
-        public static void ScanLambdaIndices(string className, string targetMethodName)
-        {
-            Type type = AccessTools.TypeByName(className);
-            if (type == null) return;
+        Rand.PushState();
+        __state = true;
+    }
 
-            var hiddenMethods = AccessTools.GetDeclaredMethods(type)
-                .Where(m => m.Name.Contains($"<{targetMethodName}>b__"))
-                .OrderBy(m => m.Name)
-                .ToList();
-
-            if (hiddenMethods.Count == 0)
-            {
-                var innerTypes = AccessTools.InnerTypes(type);
-                foreach (var innerType in innerTypes)
-                {
-                    var innerMethods = AccessTools.GetDeclaredMethods(innerType)
-                        .Where(m => m.Name.Contains($"<{targetMethodName}>b__"))
-                        .OrderBy(m => m.Name)
-                        .ToList();
-                    hiddenMethods.AddRange(innerMethods);
-                }
-            }
-
-            Log.Message($"=== [Astro] Анализ лямбд для {className} ===");
-            for (int i = 0; i < hiddenMethods.Count; i++)
-            {
-                var method = hiddenMethods[i];
-                // Вытаскиваем IL-код метода, чтобы увидеть, какие переменные он трогает
-                var instructions = HarmonyLib.PatchProcessor.GetOriginalInstructions(method);
-                string internals = string.Join(" ", instructions.Select(ins => ins.operand?.ToString() ?? ins.opcode.Name));
-
-                Log.Message($"👉 ИНДЕКС ДЛЯ КОДА: [{i}] | Функция: {method.Name} \n Суть: {internals}, \n Атрибуты: {method.Attributes}");
-            }
-            Log.Message($"============================================\n");
-        }
+    private static void AfterEffect(bool __state)
+    {
+        if (__state) Rand.PopState();
     }
 }
