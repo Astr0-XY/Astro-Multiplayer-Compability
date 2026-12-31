@@ -7,7 +7,7 @@
 		<li>1.7</li>
 	</supportedVersions>
     <modVersion>0.1</modVersion>
-    <modIconPath>About/Preview.png</modIconPath>
+    <loadAfter><li>sunsetmoderteam.sunsettechnology3</li></loadAfter>
     <modDependencies>
         <li>
             <packageId>rwmt.multiplayer</packageId>

@@ -53,9 +53,10 @@ internal static class SunsetProjectiles
         var module = (ExpansionModule_cy)thing;
         if (!MP.IsInMultiplayer) return module.trueModulePos;
 
-        var building = module.parent;
+        var comp = SunsetModules.FindOwner(module) as CompExpansionModule_cy;
+        var building = comp?.parent ?? module.parent;
         var origin = building.DrawPos + Altitudes.AltIncVect;
-        if (SunsetModules.FindOwner(module) is not CompExpansionModule_cy comp) return origin;
+        if (comp == null) return origin;
 
         int slot = module.moduleCase;
         int index = 0;
@@ -70,7 +71,7 @@ internal static class SunsetProjectiles
         offset += module.moduleGraphic?.drawOffset ?? Vector3.zero;
         offset.y = 0;
         if (building is Building_TurretGunHasSpeed_cy turret)
-            return origin + (turret.ext?.moduleRot == true ? offset.RotatedBy(turret.curAngle) : offset);
+            return origin + (turret.ext?.offset ?? Vector3.zero) + (turret.ext?.moduleRot == true ? offset.RotatedBy(turret.curAngle) : offset);
         return origin + offset.RotatedBy(building.Rotation);
     }
 }

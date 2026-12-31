@@ -28,8 +28,8 @@ internal static class MpInit
 
             try
             {
-                Activator.CreateInstance(type, mod);
-                Log.Message($"[Astro MpCompat] Патчи зарегистрированы: {target.PackageId}");
+                var compat = (IModCompat)Activator.CreateInstance(type);
+                compat.Register(mod, new PatchRegistry(target.PackageId));
             }
             catch (Exception ex)
             {

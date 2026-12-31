@@ -18,3 +18,4 @@ Assemblies/
 !.vscode/launch.json
 !.vscode/Profiles.targets
 /.rimworld-debug/
+/README.local.md
